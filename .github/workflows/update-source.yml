@@ -1,9 +1,10 @@
 ---
 # This GitHub Actions workflow is designed to automate the process of updating
 # OVPN sources in the "sources" branch whenever there are changes pushed to the
-# "main" branch. Files under drivers/net/ovpn and include/uapi/linux/ovpn.h are
-# forced to be added to the commit so that they can be included in the generated
-# tarball.
+# "main" branch. Files under drivers/net/ovpn and include/uapi/linux/ovpn.h, as
+# well as the ovpn selftests and their dependencies (kselftest harness, pyynl,
+# netlink specs), are forced to be added to the commit so that they can be
+# included in the generated tarball.
 
 name: Update Sources
 
@@ -42,7 +43,7 @@ jobs:
       - name: Generate Sources
         run: |
           chmod +x ./backports-ctl.sh
-          ./backports-ctl.sh get-ovpn
+          ./backports-ctl.sh get-ovpn -t
 
       - name: Checkout Target Branch
         run: |
@@ -77,7 +78,9 @@ jobs:
           # Retrieve the version variables
           source ./.version
 
-          git add -f drivers/net/ovpn include/uapi/linux/ovpn.h .version
+          git add -f drivers/net/ovpn include/uapi/linux/ovpn.h .version \
+            tools/testing/selftests tools/net/ynl/pyynl \
+            Documentation/netlink scripts/subarch.include
           git add .
 
           # Add a 2 digit monithonically increasing counter to allow multiple
